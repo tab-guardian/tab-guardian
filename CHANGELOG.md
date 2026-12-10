@@ -1,5 +1,9 @@
 # Release Notes
 
+## 1.20.0 (2026-12-11)
+
+- ✨ Added "What's new" button to the sidebar that contains latest release notes for the current version.
+
 ## 1.19.16 (2026-11-18)
 
 - 🧑‍💻 Moved project from Codeberg back to GitHub. Codeberg was unreliable and slow.
