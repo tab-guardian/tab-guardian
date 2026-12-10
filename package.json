@@ -37,6 +37,7 @@
         "autoprefixer": "^10.4.23",
         "fs": "^0.0.1-security",
         "happy-dom": "^20.3.1",
+        "marked": "^18.4.0",
         "npm-check-updates": "^19.3.1",
         "path": "^0.12.7",
         "postcss": "^8.5.6",

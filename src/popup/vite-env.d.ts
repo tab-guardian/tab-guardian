@@ -7,3 +7,6 @@ declare module '*.vue' {
 }
 
 declare const __APP_VERSION__: string
+
+// HTML of the current version's section from CHANGELOG.md
+declare const __RELEASE_NOTES__: string

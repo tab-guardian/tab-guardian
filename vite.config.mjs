@@ -4,12 +4,18 @@ import tailwindcss from '@tailwindcss/vite'
 import fs from 'fs'
 import path from 'path'
 import { viteStaticCopy } from 'vite-plugin-static-copy'
+import { getReleaseNotes } from './releaseNotes.mjs'
 
 const manifestPath = fs.existsSync(path.resolve(__dirname, 'public/manifest2.json'))
     ? path.resolve(__dirname, 'public/manifest2.json')
     : path.resolve(__dirname, 'public/manifest.json')
 
 const manifestContent = JSON.parse(fs.readFileSync(manifestPath, 'utf-8'))
+
+const releaseNotes = getReleaseNotes(
+    path.resolve(__dirname, 'CHANGELOG.md'),
+    manifestContent.version,
+)
 
 export default defineConfig({
     logLevel: 'silent',
@@ -66,5 +72,6 @@ export default defineConfig({
 
     define: {
         __APP_VERSION__: JSON.stringify(manifestContent.version),
+        __RELEASE_NOTES__: JSON.stringify(releaseNotes),
     },
 })
