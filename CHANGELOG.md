@@ -1,6 +1,6 @@
 # Release Notes
 
-## 1.20.0 (2026-12-11)
+## 1.20.0 (2026-12-14)
 
 - ✨ Added "What's new" button to the sidebar that contains latest release notes for the current version.
 

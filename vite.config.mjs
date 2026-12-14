@@ -73,5 +73,8 @@ export default defineConfig({
     define: {
         __APP_VERSION__: JSON.stringify(manifestContent.version),
         __RELEASE_NOTES__: JSON.stringify(releaseNotes),
+        __CHANGELOG_URL__: JSON.stringify(
+            'https://github.com/tab-guardian/tab-guardian/blob/master/CHANGELOG.md',
+        ),
     },
 })
