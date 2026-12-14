@@ -3,13 +3,15 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { mount } from '@vue/test-utils'
-import { fakeGroup, fakeLink } from '@common/modules/fake'
+import { fakeGroup, fakeLink, fakeLinks } from '@common/modules/fake'
 import { restoreTabs } from '@common/modules/tabs/restoreTabs'
 import { waitUntil } from '@common/modules/testUtils'
 import { useFolderStore } from '@/stores/folder'
 import { useGroupStore } from '@/stores/group'
+import { useSearchStore } from '@/stores/search'
 import { useSettingsStore } from '@/stores/settings'
 import { runtime } from '@common/modules/runtime'
+import { useOpenGroup } from '@/composables/useOpenGroup'
 import GroupSearch from '@/components/Views/MainView/NewGroup/GroupSearch.vue'
 
 vi.mock('vue-router', () => ({
@@ -38,20 +40,20 @@ describe('GroupSearch', () => {
     it('restores folders after opening a group with Enter', async () => {
         const folderStore = useFolderStore()
         const groupStore = useGroupStore()
+        const searchStore = useSearchStore()
 
         await folderStore.create('work')
         await groupStore.create(fakeGroup({ name: 'nice' }))
 
-        expect(folderStore.folders).toHaveLength(1)
+        expect(searchStore.filteredFolders).toHaveLength(1)
 
         const wrapper = mount(GroupSearch, { attachTo: document.body })
         const input = wrapper.find('input')
 
         await input.setValue('nice')
 
-        await waitUntil(() => {
-            expect(folderStore.folders).toHaveLength(0)
-        })
+        expect(searchStore.filteredFolders).toHaveLength(0)
+        expect(folderStore.folders).toHaveLength(1)
         ;(input.element as HTMLInputElement).focus()
 
         expect(document.activeElement).toBe(input.element)
@@ -59,36 +61,61 @@ describe('GroupSearch', () => {
         document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }))
 
         await waitUntil(() => {
-            expect(folderStore.folders).toHaveLength(1)
+            expect(searchStore.filteredFolders).toHaveLength(1)
         })
 
         wrapper.unmount()
     })
 
-    it('restores full list of groups after opening a group with Enter', async () => {
+    it('restores folders after fast-restoring a group during search', async () => {
+        const folderStore = useFolderStore()
         const groupStore = useGroupStore()
+        const searchStore = useSearchStore()
+        const { open } = useOpenGroup()
+        const group = fakeGroup({ name: 'nice', links: fakeLinks(2) })
 
-        await groupStore.createMany([
-            fakeGroup({ name: 'nice' }),
-            fakeGroup({ name: 'other' }),
-        ])
-
-        expect(groupStore.rootGroups).toHaveLength(2)
+        await folderStore.create('work')
+        await groupStore.create(group)
 
         const wrapper = mount(GroupSearch, { attachTo: document.body })
         const input = wrapper.find('input')
 
         await input.setValue('nice')
 
-        await waitUntil(() => {
-            expect(groupStore.rootGroups).toHaveLength(1)
-        })
+        expect(searchStore.filteredFolders).toHaveLength(0)
+
+        await open(group)
+
+        expect(folderStore.folders).toHaveLength(1)
+        expect(searchStore.filteredFolders).toHaveLength(1)
+        expect((input.element as HTMLInputElement).value).toBe('')
+
+        wrapper.unmount()
+    })
+
+    it('restores full list of groups after opening a group with Enter', async () => {
+        const groupStore = useGroupStore()
+        const searchStore = useSearchStore()
+
+        await groupStore.createMany([
+            fakeGroup({ name: 'nice' }),
+            fakeGroup({ name: 'other' }),
+        ])
+
+        expect(searchStore.filteredGroups).toHaveLength(2)
+
+        const wrapper = mount(GroupSearch, { attachTo: document.body })
+        const input = wrapper.find('input')
+
+        await input.setValue('nice')
+
+        expect(searchStore.filteredGroups).toHaveLength(1)
         ;(input.element as HTMLInputElement).focus()
 
         document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }))
 
         await waitUntil(() => {
-            expect(groupStore.rootGroups).toHaveLength(2)
+            expect(searchStore.filteredGroups).toHaveLength(2)
         })
 
         wrapper.unmount()
@@ -96,6 +123,7 @@ describe('GroupSearch', () => {
 
     it('matches encrypted group by its name', async () => {
         const groupStore = useGroupStore()
+        const searchStore = useSearchStore()
 
         await groupStore.create(
             fakeGroup({
@@ -111,14 +139,15 @@ describe('GroupSearch', () => {
 
         await input.setValue('secret')
 
-        expect(groupStore.rootGroups).toHaveLength(1)
-        expect(groupStore.rootGroups[0]?.name).equal('secret')
+        expect(searchStore.filteredGroups).toHaveLength(1)
+        expect(searchStore.filteredGroups[0]?.name).equal('secret')
 
         wrapper.unmount()
     })
 
     it('does not match encrypted group by its link title when locked', async () => {
         const groupStore = useGroupStore()
+        const searchStore = useSearchStore()
 
         await groupStore.create(
             fakeGroup({
@@ -134,13 +163,14 @@ describe('GroupSearch', () => {
 
         await input.setValue('c2Vj')
 
-        expect(groupStore.rootGroups).toHaveLength(0)
+        expect(searchStore.filteredGroups).toHaveLength(0)
 
         wrapper.unmount()
     })
 
     it('matches unlocked private group by its link title', async () => {
         const groupStore = useGroupStore()
+        const searchStore = useSearchStore()
 
         await groupStore.create(
             fakeGroup({
@@ -156,14 +186,15 @@ describe('GroupSearch', () => {
 
         await input.setValue('decrypted')
 
-        expect(groupStore.rootGroups).toHaveLength(1)
-        expect(groupStore.rootGroups[0]?.name).equal('secret')
+        expect(searchStore.filteredGroups).toHaveLength(1)
+        expect(searchStore.filteredGroups[0]?.name).equal('secret')
 
         wrapper.unmount()
     })
 
     it('skips encrypted groups but still matches public link titles', async () => {
         const groupStore = useGroupStore()
+        const searchStore = useSearchStore()
 
         await groupStore.createMany([
             fakeGroup({
@@ -183,8 +214,8 @@ describe('GroupSearch', () => {
 
         await input.setValue('appl')
 
-        expect(groupStore.rootGroups).toHaveLength(1)
-        expect(groupStore.rootGroups[0]?.name).equal('public group')
+        expect(searchStore.filteredGroups).toHaveLength(1)
+        expect(searchStore.filteredGroups[0]?.name).equal('public group')
 
         wrapper.unmount()
     })
@@ -193,6 +224,7 @@ describe('GroupSearch', () => {
         vi.spyOn(runtime.windows, 'getCurrent').mockResolvedValue(null)
 
         const groupStore = useGroupStore()
+        const searchStore = useSearchStore()
         const settingsStore = useSettingsStore()
 
         settingsStore.settings.showPrivateGroupsOnlyInIncognito = true
@@ -206,7 +238,7 @@ describe('GroupSearch', () => {
 
         await input.setValue('secret')
 
-        expect(groupStore.rootGroups).toHaveLength(0)
+        expect(searchStore.filteredGroups).toHaveLength(0)
 
         wrapper.unmount()
     })
@@ -217,6 +249,7 @@ describe('GroupSearch', () => {
         } as any)
 
         const groupStore = useGroupStore()
+        const searchStore = useSearchStore()
         const settingsStore = useSettingsStore()
 
         settingsStore.settings.showPrivateGroupsOnlyInIncognito = true
@@ -230,8 +263,8 @@ describe('GroupSearch', () => {
 
         await input.setValue('secret')
 
-        expect(groupStore.rootGroups).toHaveLength(1)
-        expect(groupStore.rootGroups[0]?.name).equal('secret')
+        expect(searchStore.filteredGroups).toHaveLength(1)
+        expect(searchStore.filteredGroups[0]?.name).equal('secret')
 
         wrapper.unmount()
     })
