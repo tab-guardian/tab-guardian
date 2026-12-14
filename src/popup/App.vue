@@ -16,6 +16,7 @@ import LinkMenuModal from '@/components/Modals/Link/LinkMenuModal.vue'
 import GroupMenuModal from '@/components/Modals/Group/GroupMenuModal.vue'
 import FolderMenuModal from '@/components/Modals/Folder/FolderMenuModal.vue'
 import TextInputModal from '@/components/Modals/TextInputModal.vue'
+import ReleaseNotesModal from '@/components/Modals/ReleaseNotesModal.vue'
 
 onMounted(async () => {
     handleDarkTheme()
@@ -54,6 +55,7 @@ function handleDarkTheme(): void {
             { comp: LinkMenuModal, name: 'linkMenu' },
             { comp: ConfirmModal, name: 'confirm' },
             { comp: TextInputModal, name: 'textInput' },
+            { comp: ReleaseNotesModal, name: 'releaseNotes' },
         ]"
     />
 </template>

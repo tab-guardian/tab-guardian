@@ -2,12 +2,14 @@
 import { onMounted } from 'vue'
 import { useGroupStore } from '@/stores/group'
 import { useFolderStore } from '@/stores/folder'
+import { useSearchStore } from '@/stores/search'
 import ListItems from '@/components/Views/MainView/ListItems/ListItems.vue'
 import Buttons from '@/components/Views/MainView/NewGroup/Buttons.vue'
 import GroupSearch from '@/components/Views/MainView/NewGroup/GroupSearch.vue'
 
 const groupStore = useGroupStore()
 const folderStore = useFolderStore()
+const searchStore = useSearchStore()
 
 onMounted(async () => {
     groupStore.selectedGroup = null
@@ -27,6 +29,9 @@ async function load(): Promise<void> {
             <GroupSearch />
         </div>
 
-        <ListItems :groups="groupStore.rootGroups" :folders="folderStore.folders" />
+        <ListItems
+            :groups="searchStore.filteredGroups"
+            :folders="searchStore.filteredFolders"
+        />
     </div>
 </template>

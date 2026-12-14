@@ -41,4 +41,5 @@ export type Modals = {
     password: ModalItem<PasswordData>
     linkMenu: ModalItem<{ link: Link }>
     textInput: ModalItem<TextInputData, { canceled: boolean; name?: string }>
+    releaseNotes: ModalItem
 }

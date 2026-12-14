@@ -21,6 +21,7 @@ const defaultModals: Modals = {
     chooseEmoji: structuredClone(defaultEmptyModal),
     chooseImageIcon: structuredClone(defaultEmptyModal),
     textInput: structuredClone(defaultEmptyModal),
+    releaseNotes: structuredClone(defaultEmptyModal),
 }
 
 export const useModalStore = defineStore('modal', () => {

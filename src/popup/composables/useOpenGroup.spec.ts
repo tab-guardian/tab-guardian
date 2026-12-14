@@ -8,6 +8,7 @@ import { passwordStorage } from '@common/modules/storage/password'
 import { createLockedGroup, waitUntil } from '@common/modules/testUtils'
 import { useGroupStore } from '@/stores/group'
 import { useModalStore } from '@/stores/modal'
+import { useSearchStore } from '@/stores/search'
 import { useSettingsStore } from '@/stores/settings'
 import { useOpenGroup } from '@/composables/useOpenGroup'
 
@@ -165,5 +166,56 @@ describe('useOpenGroup', () => {
         expect(modalStore.isModalVisible('password')).toBeFalsy()
         expect(restoreTabs).toHaveBeenCalledWith(group.links)
         expect(push).not.toHaveBeenCalled()
+    })
+
+    it('clears active search after opening a locked group', async () => {
+        const modalStore = useModalStore()
+        const searchStore = useSearchStore()
+        const { open } = useOpenGroup()
+
+        const lockedGroup = await createLockedGroup(
+            { name: 'secret', isPrivate: true, links: fakeLinks(2) },
+            groupPass,
+        )
+
+        searchStore.query = 'secret'
+
+        const opening = open(lockedGroup)
+
+        await waitUntil(() => {
+            expect(modalStore.isModalVisible('password')).toBeTruthy()
+        })
+
+        const data = modalStore.getSharedData('password')!
+        await data.decrypting(groupPass)
+
+        modalStore.hide('password', {})
+        await opening
+
+        expect(searchStore.query).toBe('')
+    })
+
+    it('keeps active search when locked group password prompt is cancelled', async () => {
+        const modalStore = useModalStore()
+        const searchStore = useSearchStore()
+        const { open } = useOpenGroup()
+
+        const lockedGroup = await createLockedGroup(
+            { name: 'secret', isPrivate: true, links: fakeLinks(2) },
+            groupPass,
+        )
+
+        searchStore.query = 'secret'
+
+        const opening = open(lockedGroup)
+
+        await waitUntil(() => {
+            expect(modalStore.isModalVisible('password')).toBeTruthy()
+        })
+
+        modalStore.hide('password', {})
+        await opening
+
+        expect(searchStore.query).toBe('secret')
     })
 })

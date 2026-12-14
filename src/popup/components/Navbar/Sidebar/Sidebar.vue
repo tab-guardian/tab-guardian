@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useSidebarStore } from '@/stores/sidebar'
+import { useModalStore } from '@/stores/modal'
 import { trans } from '@common/modules'
 import { openSettingsPage } from '@/modules/openSettingsPage'
 import { runtime } from '@common/modules/runtime'
@@ -8,14 +9,15 @@ import Control from '@/components/Control.vue'
 import RightSlideTransition from '@common/components/Transitions/RightSlideTransition.vue'
 import Overlay from '@/components/Navbar/Sidebar/Overlay.vue'
 import StarIcon from '@common/components/Icons/StarIcon.vue'
+import BookOpenIcon from '@common/components/Icons/BookOpenIcon.vue'
 import CogIcon from '@common/components/Icons/CogIcon.vue'
 import MenuIcon from '@common/components/Icons/MenuIcon.vue'
 import SidebarLink from '@/components/Navbar/Sidebar/SidebarLink.vue'
 import Heading from '@/components/Navbar/Sidebar/Heading.vue'
 import GitHubIcon from '@common/components/Icons/GitHubIcon.vue'
-import DocumentIcon from '@common/components/Icons/DocumentIcon.vue'
 
 const sidebarStore = useSidebarStore()
+const modalStore = useModalStore()
 const rateUsLink = isRuntime('firefox')
     ? 'https://addons.mozilla.org/firefox/addon/tab-guardian/'
     : 'https://chromewebstore.google.com/detail/tab-guardian/kjdklkfpliphcbnphmfhalllclfieojp'
@@ -27,9 +29,13 @@ const links = [
         icon: GitHubIcon,
     },
     {
-        href: 'https://github.com/tab-guardian/tab-guardian/blob/master/CHANGELOG.md',
-        label: trans('release_notes'),
-        icon: DocumentIcon,
+        href: undefined,
+        label: trans('whats_new'),
+        icon: BookOpenIcon,
+        callback: () => {
+            sidebarStore.toggle()
+            void modalStore.show('releaseNotes', {})
+        },
     },
     {
         href: rateUsLink,
@@ -70,7 +76,7 @@ const links = [
                         :href="link.href"
                         :label="link.label"
                         :icon="link.icon"
-                        @click="link.callback"
+                        :callback="link.callback"
                     />
                 </div>
 

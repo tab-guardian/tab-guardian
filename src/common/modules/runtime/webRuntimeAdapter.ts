@@ -27,7 +27,7 @@ export function getWebRuntimeAdapter(): PlatformRuntime {
             }
 
             if (!translationMessages[msg]) {
-                logger().warn(`English translation not found for key "${msg}"`)
+                logger().warn(`Translation not found for key "${msg}"`)
                 return msg
             }
 
