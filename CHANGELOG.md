@@ -5,6 +5,7 @@
 - ✨ Added "What's new" button to the sidebar that contains latest release notes for the current version.
 - 🐛 Creating a group with an empty name now continues the flow and uses the default name instead of closing the popup. Closes [#107](https://github.com/tab-guardian/tab-guardian/issues/107).
 - 🐛 Folders no longer disappear after clicking the fast-restore button during search. Search now resets and keeps folders intact. Closes [#133](https://github.com/tab-guardian/tab-guardian/issues/133).
+- 🎨 Popup modals and overlays now stay within the popup container in web view instead of spanning the whole screen. Settings page modals still use full-screen positioning.
 
 ## 1.19.16 (2026-11-18)
 
