@@ -3,6 +3,7 @@
 ## 1.20.0 (2026-12-14)
 
 - ✨ Added "What's new" button to the sidebar that contains latest release notes for the current version.
+- 🐛 Creating a group with an empty name now continues the flow and uses the default name instead of closing the popup. Closes [#107](https://github.com/tab-guardian/tab-guardian/issues/107).
 
 ## 1.19.16 (2026-11-18)
 

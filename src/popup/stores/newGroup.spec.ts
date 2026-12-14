@@ -1,17 +1,25 @@
 // @vitest-environment happy-dom
 
 import type { UserChoices } from '@common/types'
-import { describe, it, expect, suite, beforeEach } from 'vitest'
+import type { Router } from 'vue-router'
+import { describe, it, expect, suite, beforeEach, afterEach, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { useNewGroupStore } from '@/stores/newGroup'
 import { useGroupStore } from '@/stores/group'
+import { useModalStore } from '@/stores/modal'
 import { fakeGroup, fakeLink } from '@common/modules/fake'
 import { stubGenerateId } from '@common/modules/testUtils'
+
+const router = { push: vi.fn() } as unknown as Router
 
 describe('newGroup store', () => {
     beforeEach(() => {
         localStorage.clear()
         setActivePinia(createPinia())
+    })
+
+    afterEach(() => {
+        vi.clearAllMocks()
     })
 
     it('choices are null by default', () => {
@@ -20,6 +28,36 @@ describe('newGroup store', () => {
         for (const key in newGroupStore.choices) {
             expect(newGroupStore.choices[key as keyof UserChoices]).toBeNull()
         }
+    })
+
+    suite('startGroupCreation()', () => {
+        it('continues when the entered name is empty', async () => {
+            const newGroupStore = useNewGroupStore()
+            const modalStore = useModalStore()
+
+            vi.spyOn(modalStore, 'show')
+                .mockResolvedValueOnce({ name: '', canceled: false })
+                .mockResolvedValueOnce({ isConfirmed: false })
+
+            await newGroupStore.startGroupCreation(router)
+
+            expect(router.push).toHaveBeenCalled()
+            expect(newGroupStore.choices.name).equal('')
+        })
+
+        it('does not continue when the name modal is canceled', async () => {
+            const newGroupStore = useNewGroupStore()
+            const modalStore = useModalStore()
+
+            vi.spyOn(modalStore, 'show').mockResolvedValueOnce({
+                name: '',
+                canceled: true,
+            })
+
+            await newGroupStore.startGroupCreation(router)
+
+            expect(router.push).not.toHaveBeenCalled()
+        })
     })
 
     suite('nameLength', () => {

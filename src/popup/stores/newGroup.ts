@@ -75,12 +75,12 @@ export const useNewGroupStore = defineStore('newGroup', () => {
             icon: ChevronRightIcon,
         })
 
-        if (!resp || resp.canceled || !resp.name) {
+        if (!resp || resp.canceled) {
             logger().info('Canceled entering group name')
             return
         }
 
-        choices.name = resp.name
+        choices.name = resp.name ?? ''
         choices.folderId = folderId || null
         choices.wantsSelectAllLinks = true
         choices.isPrivate = await askForPrivateGroupCreation()
